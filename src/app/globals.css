@@ -3,25 +3,56 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --cream: #F6EFE5;
+  --cream-deep: #EFE6D6;
+  --espresso: #231811;
+  --espresso-2: #1B1410;
+  --gold: #C9A45C;
+  --gold-deep: #8E6A2E;
+  --gold-light: #E8D7A6;
+  --ink: #231811;
+  --ink-muted: rgba(35,24,17,0.62);
+  --ink-soft: rgba(35,24,17,0.40);
+  --on-dark: #E8D7A6;
+  --on-dark-mute: rgba(232,215,166,0.62);
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+}
+
+::selection {
+  background: rgba(201, 164, 92, 0.3);
+  color: inherit;
+}
+
+input::selection {
+  background: rgba(201, 164, 92, 0.3);
+  color: inherit;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+}
+
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-count-up {
+  animation: countUp 600ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+* {
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
