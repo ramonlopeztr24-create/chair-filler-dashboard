@@ -4,29 +4,20 @@ import { useState } from "react";
 import Shell from "@/components/Shell";
 
 export default function Calculadora() {
-  const [avgTicket, setAvgTicket] = useState(50);
-  const [visitsPerMonth, setVisitsPerMonth] = useState(2);
-  const [retentionMonths, setRetentionMonths] = useState(12);
-  const [adBudget, setAdBudget] = useState(500);
-  const [costPerLead, setCostPerLead] = useState(10);
-  const [conversionRate, setConversionRate] = useState(20);
-  const [monthlyCosts, setMonthlyCosts] = useState(500);
+  const [price, setPrice] = useState(40);
+  const [clients, setClients] = useState(0);
+  const [goalClients, setGoalClients] = useState(50);
+  const [adSpend, setAdSpend] = useState(500);
+  const [newClientsFromAds, setNewClientsFromAds] = useState(5);
 
-  const ltv = avgTicket * visitsPerMonth * retentionMonths;
-  const leadsFromAds = adBudget > 0 && costPerLead > 0 ? Math.floor(adBudget / costPerLead) : 0;
-  const newClients = Math.floor(leadsFromAds * (conversionRate / 100));
-  const cac = newClients > 0 ? Math.round(adBudget / newClients) : 0;
-  const ltvCacRatio = cac > 0 ? (ltv / cac).toFixed(1) : "—";
-  const monthlyRevFromNew = newClients * avgTicket * visitsPerMonth;
-  const paybackMonths = cac > 0 && avgTicket * visitsPerMonth > 0
-    ? (cac / (avgTicket * visitsPerMonth)).toFixed(1)
-    : "—";
-  const breakEvenClients = avgTicket * visitsPerMonth > 0
-    ? Math.ceil(monthlyCosts / (avgTicket * visitsPerMonth))
-    : 0;
-  const monthsToBreakEven = newClients > 0
-    ? Math.ceil(breakEvenClients / newClients)
-    : "—";
+  const monthlyRevenue = price * clients;
+  const annualRevenue = monthlyRevenue * 12;
+  const goalRevenue = price * goalClients;
+  const cac = newClientsFromAds > 0 ? Math.round(adSpend / newClientsFromAds) : 0;
+  const roiRatio = adSpend > 0 ? ((newClientsFromAds * price) / adSpend).toFixed(1) : "—";
+  const clientsToGoal = Math.max(goalClients - clients, 0);
+  const monthsToGoal = newClientsFromAds > 0 ? Math.ceil(clientsToGoal / newClientsFromAds) : "—";
+  const profit = monthlyRevenue - adSpend;
 
   return (
     <Shell>
@@ -38,7 +29,7 @@ export default function Calculadora() {
           Calcu<span className="italic text-gold-deep">lator</span>
         </h1>
         <p className="text-[15px] font-sans text-ink-muted mt-4 max-w-lg leading-relaxed">
-          Play with the numbers to project your business. Change any value and see the result instantly.
+          Project your revenue based on subscription price, clients, and ad spend.
         </p>
       </header>
 
@@ -46,74 +37,56 @@ export default function Calculadora() {
         <div className="space-y-6">
           <div className="bg-white border border-ink/[0.08] rounded-card p-8">
             <p className="text-[12px] font-sans font-bold tracking-eyebrow uppercase text-gold-deep mb-6">
-              Your Service
+              Subscription
             </p>
-            <InputField label="Average ticket" value={avgTicket} onChange={setAvgTicket} prefix="$" />
-            <InputField label="Visits per month (per client)" value={visitsPerMonth} onChange={setVisitsPerMonth} />
-            <InputField label="Retention months" value={retentionMonths} onChange={setRetentionMonths} suffix="months" />
-            <InputField label="Monthly fixed costs" value={monthlyCosts} onChange={setMonthlyCosts} prefix="$" />
+            <InputField label="Monthly price per client" value={price} onChange={setPrice} prefix="$" />
+            <InputField label="Current clients" value={clients} onChange={setClients} />
+            <InputField label="Client goal" value={goalClients} onChange={setGoalClients} />
           </div>
 
           <div className="bg-white border border-ink/[0.08] rounded-card p-8">
             <p className="text-[12px] font-sans font-bold tracking-eyebrow uppercase text-gold-deep mb-6">
-              Ads / Marketing
+              Ads
             </p>
-            <InputField label="Monthly ad budget" value={adBudget} onChange={setAdBudget} prefix="$" />
-            <InputField label="Cost per lead" value={costPerLead} onChange={setCostPerLead} prefix="$" />
-            <InputField label="Conversion rate" value={conversionRate} onChange={setConversionRate} suffix="%" />
+            <InputField label="Monthly ad spend" value={adSpend} onChange={setAdSpend} prefix="$" />
+            <InputField label="New clients from ads" value={newClientsFromAds} onChange={setNewClientsFromAds} suffix="/mo" />
           </div>
         </div>
 
         <div className="space-y-6 min-w-0">
           <div className="bg-espresso rounded-hero p-8 lg:p-10 overflow-hidden">
             <p className="text-[12px] font-sans font-bold tracking-eyebrow uppercase text-gold-light mb-8">
-              Results
+              Revenue
             </p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-8">
-              <ResultBlock label="LTV" value={`$${ltv.toLocaleString()}`} detail="per client" />
-              <ResultBlock label="CAC" value={cac > 0 ? `$${cac}` : "$0"} detail="cost per client" />
-              <ResultBlock label="LTV:CAC" value={`${ltvCacRatio}:1`} detail={Number(ltvCacRatio) >= 3 ? "Excellent" : Number(ltvCacRatio) > 0 ? "Needs improvement" : "—"} positive={Number(ltvCacRatio) >= 3} />
-              <ResultBlock label="Payback" value={`${paybackMonths} mo`} detail="to recover CAC" />
+              <ResultBlock label="Monthly" value={`$${monthlyRevenue.toLocaleString()}`} detail="current" />
+              <ResultBlock label="Annual" value={`$${annualRevenue.toLocaleString()}`} detail="projected" />
+              <ResultBlock label="Goal revenue" value={`$${goalRevenue.toLocaleString()}/mo`} detail={`${goalClients} clients`} />
+              <ResultBlock label="Profit" value={`$${profit.toLocaleString()}`} detail="after ads" positive={profit >= 0} />
             </div>
           </div>
 
           <div className="bg-cream-deep rounded-card p-8">
             <p className="text-[12px] font-sans font-bold tracking-eyebrow uppercase text-gold-deep mb-6">
-              Monthly Projection
+              Growth
             </p>
             <div className="space-y-4">
               <div className="flex justify-between items-baseline">
-                <span className="text-[14px] font-sans text-ink-muted">Leads from ads</span>
-                <span className="font-serif italic text-[32px] text-ink">{leadsFromAds}</span>
+                <span className="text-[14px] font-sans text-ink-muted">CAC</span>
+                <span className="font-serif italic text-[32px] text-ink">{cac > 0 ? `$${cac}` : "—"}</span>
               </div>
               <div className="flex justify-between items-baseline border-t border-ink/[0.06] pt-4">
-                <span className="text-[14px] font-sans text-ink-muted">New clients</span>
-                <span className="font-serif italic text-[32px] text-ink">{newClients}</span>
+                <span className="text-[14px] font-sans text-ink-muted">Ad ROI</span>
+                <span className="font-serif italic text-[32px] text-ink">{roiRatio}x</span>
               </div>
               <div className="flex justify-between items-baseline border-t border-ink/[0.06] pt-4">
-                <span className="text-[14px] font-sans text-ink-muted">Revenue from new</span>
-                <span className="font-serif italic text-[32px] text-ink">${monthlyRevFromNew.toLocaleString()}</span>
+                <span className="text-[14px] font-sans text-ink-muted">Clients to goal</span>
+                <span className="font-serif italic text-[32px] text-ink">{clientsToGoal}</span>
               </div>
               <div className="flex justify-between items-baseline border-t border-ink/[0.12] pt-4">
-                <span className="text-[14px] font-sans font-semibold text-ink">Net profit</span>
-                <span className={`font-serif italic text-[32px] ${monthlyRevFromNew - monthlyCosts - adBudget >= 0 ? "text-success" : "text-danger"}`}>
-                  ${(monthlyRevFromNew - monthlyCosts - adBudget).toLocaleString()}
-                </span>
+                <span className="text-[14px] font-sans font-semibold text-ink">Months to goal</span>
+                <span className="font-serif italic text-[32px] text-gold-deep">{monthsToGoal}</span>
               </div>
-            </div>
-          </div>
-
-          <div className="bg-white border border-ink/[0.08] rounded-card p-8">
-            <p className="text-[12px] font-sans font-bold tracking-eyebrow uppercase text-gold-deep mb-6">
-              Break Even
-            </p>
-            <div className="flex justify-between items-baseline mb-4">
-              <span className="text-[14px] font-sans text-ink-muted">Clients needed</span>
-              <span className="font-serif italic text-[40px] text-ink">{breakEvenClients}</span>
-            </div>
-            <div className="flex justify-between items-baseline border-t border-ink/[0.06] pt-4">
-              <span className="text-[14px] font-sans text-ink-muted">Months to achieve</span>
-              <span className="font-serif italic text-[40px] text-ink">{monthsToBreakEven}</span>
             </div>
           </div>
         </div>
@@ -144,7 +117,7 @@ function ResultBlock({ label, value, detail, positive }: { label: string; value:
   return (
     <div className="min-w-0">
       <p className="text-[11px] font-sans font-bold tracking-eyebrow uppercase text-gold/70 mb-2">{label}</p>
-      <p className="font-serif italic text-[28px] lg:text-[34px] leading-none text-gold-light animate-count-up truncate">{value}</p>
+      <p className="font-serif italic text-[28px] lg:text-[34px] leading-none text-gold-light truncate">{value}</p>
       <p className={`text-[12px] font-sans mt-2 ${positive === true ? "text-success" : positive === false ? "text-danger" : "text-on-dark-mute"}`}>{detail}</p>
     </div>
   );
