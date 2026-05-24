@@ -16,7 +16,7 @@ import {
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/" },
   { label: "Calculator", icon: Calculator, href: "/calculadora" },
-  { label: "Clients", icon: Users, href: "/clientes" },
+  { label: "Salons", icon: Users, href: "/clientes" },
   { label: "Ad Spend", icon: DollarSign, href: "/ad-spend" },
   { label: "Revenue", icon: TrendingUp, href: "/revenue" },
 ];

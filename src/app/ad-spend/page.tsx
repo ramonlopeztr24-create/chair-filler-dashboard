@@ -79,14 +79,14 @@ export default function AdSpend() {
           Ad <span className="italic text-gold-deep">Spend</span>
         </h1>
         <p className="text-[15px] font-sans text-ink-muted mt-4 max-w-lg leading-relaxed">
-          Record your ad campaigns. Track how much you spend and how many clients each one generates.
+          Record your ad campaigns. Track how much you spend and how many salons each one brings in.
         </p>
       </header>
 
       <section className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-10">
         <MiniStat label="Total spent" value={`$${totalSpent.toLocaleString()}`} />
         <MiniStat label="Leads" value={String(totalLeads)} />
-        <MiniStat label="Clients" value={String(totalClients)} />
+        <MiniStat label="Salons" value={String(totalClients)} />
         <MiniStat label="CPL" value={avgCPL !== "—" ? `$${avgCPL}` : "—"} />
         <MiniStat label="CAC" value={avgCAC !== "—" ? `$${avgCAC}` : "—"} />
       </section>
@@ -111,7 +111,7 @@ export default function AdSpend() {
             <FormInput label="Campaign name" value={form.campaign} onChange={(v) => setForm({ ...form, campaign: v })} />
             <FormInput label="Spend ($)" value={form.spent} onChange={(v) => setForm({ ...form, spent: v })} type="number" />
             <FormInput label="Leads generated" value={form.leads} onChange={(v) => setForm({ ...form, leads: v })} type="number" />
-            <FormInput label="Clients acquired" value={form.clients} onChange={(v) => setForm({ ...form, clients: v })} type="number" />
+            <FormInput label="Salons acquired" value={form.clients} onChange={(v) => setForm({ ...form, clients: v })} type="number" />
           </div>
           <button onClick={add} className="mt-6 bg-espresso text-gold-light px-6 py-3 rounded text-[14px] font-sans font-semibold hover:bg-espresso-2 transition-colors">Save</button>
         </div>
@@ -125,7 +125,7 @@ export default function AdSpend() {
       ) : (
         <div className="bg-white border border-ink/[0.08] rounded-card overflow-hidden">
           <div className="hidden md:grid grid-cols-7 gap-4 px-6 py-3 bg-cream-deep">
-            {["Date", "Platform", "Campaign", "Spend", "Leads", "Clients", "CAC"].map((h) => (
+            {["Date", "Platform", "Campaign", "Spend", "Leads", "Salons", "CAC"].map((h) => (
               <span key={h} className={`text-[11px] font-sans font-bold tracking-eyebrow uppercase text-ink-soft ${["Spend","Leads","Clients","CAC"].includes(h) ? "text-right" : ""}`}>{h}</span>
             ))}
           </div>

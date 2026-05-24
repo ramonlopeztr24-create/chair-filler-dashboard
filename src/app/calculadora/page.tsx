@@ -29,7 +29,7 @@ export default function Calculadora() {
           Calcu<span className="italic text-gold-deep">lator</span>
         </h1>
         <p className="text-[15px] font-sans text-ink-muted mt-4 max-w-lg leading-relaxed">
-          Project your revenue based on subscription price, clients, and ad spend.
+          Project your revenue based on subscription price, salon clients, and ad spend.
         </p>
       </header>
 
@@ -39,9 +39,9 @@ export default function Calculadora() {
             <p className="text-[12px] font-sans font-bold tracking-eyebrow uppercase text-gold-deep mb-6">
               Subscription
             </p>
-            <InputField label="Monthly price per client" value={price} onChange={setPrice} prefix="$" />
-            <InputField label="Current clients" value={clients} onChange={setClients} />
-            <InputField label="Client goal" value={goalClients} onChange={setGoalClients} />
+            <InputField label="Monthly fee per salon" value={price} onChange={setPrice} prefix="$" />
+            <InputField label="Current salons" value={clients} onChange={setClients} />
+            <InputField label="Salon goal" value={goalClients} onChange={setGoalClients} />
           </div>
 
           <div className="bg-white border border-ink/[0.08] rounded-card p-8">
@@ -49,7 +49,7 @@ export default function Calculadora() {
               Ads
             </p>
             <InputField label="Monthly ad spend" value={adSpend} onChange={setAdSpend} prefix="$" />
-            <InputField label="New clients from ads" value={newClientsFromAds} onChange={setNewClientsFromAds} suffix="/mo" />
+            <InputField label="New salons from ads" value={newClientsFromAds} onChange={setNewClientsFromAds} suffix="/mo" />
           </div>
         </div>
 
@@ -61,7 +61,7 @@ export default function Calculadora() {
             <div className="grid grid-cols-2 gap-x-4 gap-y-8">
               <ResultBlock label="Monthly" value={`$${monthlyRevenue.toLocaleString()}`} detail="current" />
               <ResultBlock label="Annual" value={`$${annualRevenue.toLocaleString()}`} detail="projected" />
-              <ResultBlock label="Goal revenue" value={`$${goalRevenue.toLocaleString()}/mo`} detail={`${goalClients} clients`} />
+              <ResultBlock label="Goal revenue" value={`$${goalRevenue.toLocaleString()}/mo`} detail={`${goalClients} salons`} />
               <ResultBlock label="Profit" value={`$${profit.toLocaleString()}`} detail="after ads" positive={profit >= 0} />
             </div>
           </div>
@@ -80,7 +80,7 @@ export default function Calculadora() {
                 <span className="font-serif italic text-[32px] text-ink">{roiRatio}x</span>
               </div>
               <div className="flex justify-between items-baseline border-t border-ink/[0.06] pt-4">
-                <span className="text-[14px] font-sans text-ink-muted">Clients to goal</span>
+                <span className="text-[14px] font-sans text-ink-muted">Salons to goal</span>
                 <span className="font-serif italic text-[32px] text-ink">{clientsToGoal}</span>
               </div>
               <div className="flex justify-between items-baseline border-t border-ink/[0.12] pt-4">

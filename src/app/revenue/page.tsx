@@ -84,7 +84,7 @@ export default function Revenue() {
         <SummaryStat label="Total ad spend" value={`$${totalAdSpend.toLocaleString()}`} />
         <SummaryStat label="Total costs" value={`$${totalCosts.toLocaleString()}`} />
         <SummaryStat label="Net profit" value={`$${totalProfit.toLocaleString()}`} positive={totalProfit >= 0} />
-        <SummaryStat label="Total clients" value={String(totalClients)} />
+        <SummaryStat label="Total salons" value={String(totalClients)} />
       </section>
 
       <section className="bg-espresso rounded-hero p-10 mb-10">
@@ -105,7 +105,7 @@ export default function Revenue() {
 
       <section className="bg-white border border-ink/[0.08] rounded-card overflow-hidden">
         <div className="hidden md:grid grid-cols-6 gap-4 px-6 py-3 bg-cream-deep">
-          {["Month", "Revenue", "Clients", "Ad Spend", "Costs", "Net"].map((h) => (
+          {["Month", "Revenue", "Salons", "Ad Spend", "Costs", "Net"].map((h) => (
             <span key={h} className={`text-[11px] font-sans font-bold tracking-eyebrow uppercase text-ink-soft ${h !== "Month" ? "text-right" : ""}`}>{h}</span>
           ))}
         </div>

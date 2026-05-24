@@ -4,20 +4,12 @@ import { useState, useEffect } from "react";
 import Shell from "@/components/Shell";
 import EditableText from "@/components/EditableText";
 
-interface MetricDef {
-  id: string;
-  label: string;
-  subtext: string;
-  dark: boolean;
-  defaultValue: string;
+interface WhopData {
+  company: { id: string; name: string } | null;
+  products: { id: string; name: string }[];
+  memberships: { total: number; active: number };
+  payments: { total: number; revenue: number };
 }
-
-const metricDefs: MetricDef[] = [
-  { id: "clients", label: "Clients", subtext: "total active", dark: true, defaultValue: "0" },
-  { id: "revenue", label: "Revenue", subtext: "this month", dark: false, defaultValue: "$0" },
-  { id: "adspend", label: "Ad Spend", subtext: "this month", dark: false, defaultValue: "$0" },
-  { id: "churn", label: "Churn", subtext: "monthly", dark: true, defaultValue: "0%" },
-];
 
 interface CostItem { label: string; amount: number; }
 
@@ -40,11 +32,16 @@ export default function Dashboard() {
   const [newLabel, setNewLabel] = useState("");
   const [newAmount, setNewAmount] = useState("");
   const [mounted, setMounted] = useState(false);
+  const [whop, setWhop] = useState<WhopData | null>(null);
 
   useEffect(() => {
     setValues(load(VALUES_KEY, {}));
     setCosts(load(COSTS_KEY, defaultCosts));
     setMounted(true);
+    fetch("/api/whop")
+      .then((r) => r.json())
+      .then((d) => { if (!d.error) setWhop(d); })
+      .catch(() => {});
   }, []);
 
   const updateValue = (id: string, val: string) => {
@@ -95,26 +92,49 @@ export default function Dashboard() {
       </header>
 
       <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-12">
-        {metricDefs.map((m) => (
-          <div
-            key={m.id}
-            className={`rounded-card p-8 flex flex-col justify-between min-h-[200px] ${
-              m.dark ? "bg-espresso" : "bg-white border border-ink/[0.08]"
-            }`}
-          >
-            <p className={`text-[12px] font-sans font-bold tracking-eyebrow uppercase ${m.dark ? "text-gold-light" : "text-gold-deep"}`}>
-              {m.label}
+        <div className="rounded-card p-8 flex flex-col justify-between min-h-[200px] bg-espresso">
+          <p className="text-[12px] font-sans font-bold tracking-eyebrow uppercase text-gold-light">Salons</p>
+          <div className="mt-auto">
+            <p className="font-serif italic text-[64px] leading-none tracking-tight text-gold-light">
+              {whop ? whop.memberships.active : (values.clients || "0")}
             </p>
-            <div className="mt-auto">
-              <p className={`font-serif italic text-[64px] leading-none tracking-tight animate-count-up ${m.dark ? "text-gold-light" : "text-ink"}`}>
-                <EditableText value={values[m.id] || m.defaultValue} onSave={(v) => updateValue(m.id, v)} />
-              </p>
-              <p className={`text-[13px] font-sans mt-3 ${m.dark ? "text-on-dark-mute" : "text-ink-muted"}`}>
-                {m.subtext}
-              </p>
-            </div>
+            <p className="text-[13px] font-sans mt-3 text-on-dark-mute">
+              {whop ? "from Whop" : "active clients"}
+            </p>
           </div>
-        ))}
+        </div>
+
+        <div className="rounded-card p-8 flex flex-col justify-between min-h-[200px] bg-white border border-ink/[0.08]">
+          <p className="text-[12px] font-sans font-bold tracking-eyebrow uppercase text-gold-deep">Revenue</p>
+          <div className="mt-auto">
+            <p className="font-serif italic text-[64px] leading-none tracking-tight text-ink">
+              {whop ? `$${(whop.payments.revenue / 100).toLocaleString()}` : (values.revenue || "$0")}
+            </p>
+            <p className="text-[13px] font-sans mt-3 text-ink-muted">
+              {whop ? "total collected" : "monthly recurring"}
+            </p>
+          </div>
+        </div>
+
+        <div className="rounded-card p-8 flex flex-col justify-between min-h-[200px] bg-white border border-ink/[0.08]">
+          <p className="text-[12px] font-sans font-bold tracking-eyebrow uppercase text-gold-deep">Ad Spend</p>
+          <div className="mt-auto">
+            <p className="font-serif italic text-[64px] leading-none tracking-tight text-ink">
+              <EditableText value={values.adspend || "$0"} onSave={(v) => updateValue("adspend", v)} />
+            </p>
+            <p className="text-[13px] font-sans mt-3 text-ink-muted">this month</p>
+          </div>
+        </div>
+
+        <div className="rounded-card p-8 flex flex-col justify-between min-h-[200px] bg-espresso">
+          <p className="text-[12px] font-sans font-bold tracking-eyebrow uppercase text-gold-light">Churn</p>
+          <div className="mt-auto">
+            <p className="font-serif italic text-[64px] leading-none tracking-tight text-gold-light">
+              <EditableText value={values.churn || "0%"} onSave={(v) => updateValue("churn", v)} />
+            </p>
+            <p className="text-[13px] font-sans mt-3 text-on-dark-mute">monthly</p>
+          </div>
+        </div>
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
@@ -178,35 +198,48 @@ export default function Dashboard() {
         </div>
 
         <div className="bg-espresso rounded-hero p-10 flex flex-col justify-between">
-          <div>
-            <p className="text-[12px] font-sans font-bold tracking-eyebrow uppercase text-gold-light mb-2">
-              Status
-            </p>
-            <p className="font-serif text-[32px] font-light text-on-dark tracking-tight leading-tight">
-              Pre-<span className="italic text-gold">launch</span>
-            </p>
-          </div>
-
-          <div className="space-y-4 mt-10">
-            <div className="flex justify-between">
-              <span className="text-[13px] text-on-dark-mute font-sans">Fixed costs</span>
-              <span className="font-serif italic text-[24px] text-gold-light">${totalCosts.toLocaleString()}/mo</span>
-            </div>
-            <div className="border-t border-white/[0.08] pt-4 flex justify-between">
-              <span className="text-[13px] text-on-dark-mute font-sans">Revenue needed</span>
-              <span className="font-serif italic text-[24px] text-gold-light">${totalCosts.toLocaleString()}/mo</span>
-            </div>
-            <div className="border-t border-white/[0.08] pt-4 flex justify-between">
-              <span className="text-[13px] text-on-dark-mute font-sans">Break even</span>
-              <span className="font-serif italic text-[24px] text-danger">Pending</span>
-            </div>
+          <p className="text-[12px] font-sans font-bold tracking-eyebrow uppercase text-gold-light mb-8">
+            Whop
+          </p>
+          <div className="space-y-4">
+            {whop ? (
+              <>
+                <div className="flex justify-between">
+                  <span className="text-[13px] text-on-dark-mute font-sans">Company</span>
+                  <span className="text-[14px] font-sans text-gold-light font-medium">{whop.company?.name || "—"}</span>
+                </div>
+                <div className="border-t border-white/[0.08] pt-4 flex justify-between">
+                  <span className="text-[13px] text-on-dark-mute font-sans">Products</span>
+                  <span className="font-serif italic text-[24px] text-gold-light">{whop.products.length}</span>
+                </div>
+                <div className="border-t border-white/[0.08] pt-4 flex justify-between">
+                  <span className="text-[13px] text-on-dark-mute font-sans">Members</span>
+                  <span className="font-serif italic text-[24px] text-gold-light">{whop.memberships.total}</span>
+                </div>
+                <div className="border-t border-white/[0.08] pt-4 flex justify-between">
+                  <span className="text-[13px] text-on-dark-mute font-sans">Payments</span>
+                  <span className="font-serif italic text-[24px] text-gold-light">{whop.payments.total}</span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex justify-between">
+                  <span className="text-[13px] text-on-dark-mute font-sans">Fixed costs</span>
+                  <span className="font-serif italic text-[24px] text-gold-light">${totalCosts.toLocaleString()}/mo</span>
+                </div>
+                <div className="border-t border-white/[0.08] pt-4 flex justify-between">
+                  <span className="text-[13px] text-on-dark-mute font-sans">Revenue needed</span>
+                  <span className="font-serif italic text-[24px] text-gold-light">${totalCosts.toLocaleString()}/mo</span>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </section>
 
       <footer className="pt-10 border-t border-ink/[0.06]">
         <p className="text-[12px] font-sans text-ink-soft">
-          ChairFiller Internal Panel &middot; Editable data &middot; Saves automatically
+          ChairFiller Internal Panel &middot; {whop ? "Connected to Whop" : "Offline mode"} &middot; Saves automatically
         </p>
       </footer>
     </Shell>
